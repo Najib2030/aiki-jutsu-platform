@@ -70,7 +70,7 @@ async function fetchMessagesFromDateToNow(startDate) {
 
 export default function Chat() {
   const { t } = useTranslation('chat');
-  const { userData, currentUser, setUserData } = useAuth();
+  const { userData, currentUser } = useAuth(); // Removed setUserData to prevent loop
   const outletCtx = useOutletContext();
   const openMobileMenu = outletCtx?.setMobileMenuOpen;
   const location = useLocation();
@@ -143,12 +143,10 @@ export default function Chat() {
     });
   }, [t]);
 
-  // Bootstrap
+  // Bootstrap (FIXED INFINITE LOOP)
   useEffect(() => {
-    // 1. Wait for Auth AND UserData to fully load
     if (!currentUser || !userData) return;
 
-    // 2. If the user is not approved, stop the loading spinner immediately
     if (!isApproved) {
       setLoading(false);
       return;
@@ -167,7 +165,7 @@ export default function Chat() {
         }
         try {
           await updateDoc(doc(db, 'users', currentUser.uid), { chatLastSeenAt: serverTimestamp() });
-          if (setUserData) setUserData({ ...userData, chatLastSeenAt: new Date() });
+          // REMOVED: setUserData here to stop the infinite loop
         } catch (_) {}
         if (!cancelled) setLoading(false);
       } catch (err) {
@@ -179,7 +177,8 @@ export default function Chat() {
       }
     })();
     return () => { cancelled = true; };
-  }, [currentUser, userData, isApproved]); // 👈 Added userData to dependencies
+    // Removed userData from dependencies
+  }, [currentUser, isApproved]); 
 
   // Room meta
   useEffect(() => {

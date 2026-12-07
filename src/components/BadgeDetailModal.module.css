@@ -1,0 +1,159 @@
+/* src/components/BadgeDetailModal.module.css */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2600; /* Higher than student modal */
+  padding: 20px;
+  animation: overlayIn 0.2s ease;
+}
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modalCard {
+  background: white;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 380px;
+  position: relative;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  animation: cardIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.closeBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(0, 0, 0, 0.05);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--color-sumi-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  z-index: 2;
+}
+
+.closeBtn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--color-sumi);
+}
+
+.content {
+  padding: 32px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.iconWrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  border: 2px solid;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.badgeIcon {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.badgeName {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--color-sumi);
+  margin: 0 0 12px;
+  letter-spacing: 0.5px;
+}
+
+.chipsRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.categoryChip {
+  background: #f4f1ea;
+  color: var(--color-sumi-light);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.rarityChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: white;
+  border: 1px solid;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.description {
+  font-size: 0.95rem;
+  color: var(--color-sumi-light);
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.hintBox {
+  background: #fff8e1;
+  border: 1px solid #f39c12;
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-align: center;
+  width: 100%;
+}
+
+.hintIcon {
+  color: #f39c12;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hintText {
+  font-size: 1rem;
+  color: #856404;
+  line-height: 1.45;
+}
+
+.hintText :global(strong) {
+  font-weight: 800;
+  display: block;
+  margin-bottom: 2px;
+}

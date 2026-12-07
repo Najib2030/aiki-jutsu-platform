@@ -19,6 +19,8 @@ src/
 |  |  ├── ConversationList.jsx
 |  |  ├── SuggestionCards.jsx
 |  |  └── ToolConfirmCard.jsx
+|  ├── BadgeDetailModal.jsx
+|  ├── BadgeDetailModal.module.css
 |  ├── DeleteConfirmModal.jsx
 |  ├── DeleteConfirmModal.module.css
 |  ├── ImageUploader.jsx
@@ -28,6 +30,8 @@ src/
 |  ├── LanguageSwitcher.module.css
 |  ├── Layout.jsx
 |  ├── Layout.module.css
+|  ├── LeaderboardStudentModal.jsx
+|  ├── LeaderboardStudentModal.module.css
 |  ├── Loading.jsx
 |  ├── Loading.module.css
 |  ├── Modal.jsx

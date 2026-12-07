@@ -12,6 +12,8 @@
     "delete": "Supprimer"
   },
 
+  "emptyState": "Aucun message pour l'instant — soyez le premier à dire bonjour !",
+
   "time": {
     "justNow": "à l'instant",
     "minutesAgo": "il y a {{count}} min",
@@ -1193,6 +1195,184 @@
     }
   },
 
+  "badges": {
+    "categories": {
+      "all": "Tous",
+      "progression": "Progression",
+      "dedication": "Dévouement",
+      "performance": "Performance",
+      "mastery": "Maîtrise",
+      "special": "Spécial"
+    },
+    "rarity": {
+      "common": "Commun",
+      "rare": "Rare",
+      "epic": "Épique",
+      "legendary": "Légendaire"
+    },
+    "unlockHint": "<strong>Comment débloquer :</strong> {{hint}}",
+    "first_step": {
+      "name": "Premier pas",
+      "description": "Complétez votre toute première technique. Chaque voyage commence par un premier pas.",
+      "hint": "Marquez n'importe quelle technique comme complétée sur la page Progression."
+    },
+    "yellow_warrior": {
+      "name": "Guerrier jaune",
+      "description": "Maîtrisez toutes les techniques de ceinture jaune et faites valider la ceinture par votre Sensei.",
+      "hint": "Complétez toutes les techniques de ceinture jaune, puis demandez la validation à votre Sensei."
+    },
+    "orange_horizon": {
+      "name": "Horizon orange",
+      "description": "Complétez le programme de ceinture orange et obtenez la validation.",
+      "hint": "Complétez toutes les techniques de ceinture orange, puis demandez la validation à votre Sensei."
+    },
+    "green_path": {
+      "name": "Voie verte",
+      "description": "Suivez la voie de la ceinture verte jusqu'au bout et faites-vous valider.",
+      "hint": "Complétez toutes les techniques de ceinture verte, puis demandez la validation à votre Sensei."
+    },
+    "blue_depths": {
+      "name": "Profondeurs bleues",
+      "description": "Plongez dans la ceinture bleue et émergez validé.",
+      "hint": "Complétez toutes les techniques de ceinture bleue, puis demandez la validation à votre Sensei."
+    },
+    "brown_foundation": {
+      "name": "Fondation marron",
+      "description": "Consolidez votre fondation avec la ceinture marron complète et sa validation.",
+      "hint": "Complétez toutes les techniques de ceinture marron, puis demandez la validation à votre Sensei."
+    },
+    "black_mastery": {
+      "name": "Maîtrise noire",
+      "description": "Conquérez la ceinture noire et gagnez la validation de votre Sensei.",
+      "hint": "Complétez toutes les techniques de ceinture noire, puis demandez la validation à votre Sensei."
+    },
+    "dan_1_master": {
+      "name": "Maître Dan 1",
+      "description": "Atteignez le rang de Dan 1. Vous êtes un Sensei.",
+      "hint": "Faites approuver une validation de ceinture noire par votre Sensei."
+    },
+    "welcome_aboard": {
+      "name": "Bienvenue à bord",
+      "description": "Vous avez rejoint le dojo. Le chemin commence.",
+      "hint": "Créez votre compte."
+    },
+    "consistent_samurai": {
+      "name": "Samouraï régulier",
+      "description": "Entraînez-vous 5 jours de suite. La régularité est la clé.",
+      "hint": "Ayez de l'activité sur 5 jours consécutifs."
+    },
+    "week_warrior": {
+      "name": "Guerrier de la semaine",
+      "description": "Complétez une semaine complète d'entraînement.",
+      "hint": "Ayez de l'activité sur 7 jours consécutifs."
+    },
+    "fortnight_fighter": {
+      "name": "Combattant de quinzaine",
+      "description": "Deux semaines d'entraînement ininterrompu.",
+      "hint": "Ayez de l'activité sur 14 jours consécutifs."
+    },
+    "monthly_master": {
+      "name": "Maître du mois",
+      "description": "Un mois de discipline quotidienne.",
+      "hint": "Ayez de l'activité sur 30 jours consécutifs."
+    },
+    "century_club": {
+      "name": "Club des cent",
+      "description": "Cent jours. Dévotion légendaire.",
+      "hint": "Ayez de l'activité sur 100 jours consécutifs."
+    },
+    "quiz_rookie": {
+      "name": "Débutant au quiz",
+      "description": "Complétez votre premier quiz.",
+      "hint": "Faites n'importe quel quiz."
+    },
+    "quiz_veteran": {
+      "name": "Vétéran du quiz",
+      "description": "Dix quiz à votre actif.",
+      "hint": "Complétez 10 quiz."
+    },
+    "quiz_master": {
+      "name": "Maître du quiz",
+      "description": "Cinquante quiz complétés. Vous maîtrisez votre sujet.",
+      "hint": "Complétez 50 quiz."
+    },
+    "perfect_score": {
+      "name": "Score parfait",
+      "description": "Réussissez un quiz à 100%.",
+      "hint": "Obtenez 100% à n'importe quel quiz."
+    },
+    "sharpshooter": {
+      "name": "Tireur d'élite",
+      "description": "Cinq quiz d'affilée au-dessus de 80%.",
+      "hint": "Obtenez 80% ou plus à 5 quiz consécutifs."
+    },
+    "perfectionist": {
+      "name": "Perfectionniste",
+      "description": "Trois scores parfaits aux quiz.",
+      "hint": "Obtenez 100% à 3 quiz différents."
+    },
+    "quiz_scholar": {
+      "name": "Érudit du quiz",
+      "description": "Maintenez une moyenne de 80% ou plus sur 10 quiz ou plus.",
+      "hint": "Atteignez une moyenne de 80% après au moins 10 quiz."
+    },
+    "halfway_there": {
+      "name": "À mi-chemin",
+      "description": "50% du programme maîtrisé.",
+      "hint": "Complétez la moitié de toutes vos techniques accessibles."
+    },
+    "almost_there": {
+      "name": "Presque arrivé",
+      "description": "75% du programme maîtrisé.",
+      "hint": "Complétez 75% de toutes vos techniques accessibles."
+    },
+    "completionist": {
+      "name": "Complétionniste",
+      "description": "Maîtrisez toutes les techniques accessibles.",
+      "hint": "Complétez 100% de votre programme."
+    },
+    "speed_learner": {
+      "name": "Apprentissage éclair",
+      "description": "Complétez 5 techniques en une journée.",
+      "hint": "Marquez 5 techniques comme complétées en moins de 24 heures."
+    },
+    "category_master": {
+      "name": "Maître de catégorie",
+      "description": "Complétez entièrement une catégorie entière.",
+      "hint": "Complétez toutes les techniques d'une seule catégorie."
+    },
+    "explorer": {
+      "name": "Explorateur",
+      "description": "Commencez à apprendre dans toutes les catégories.",
+      "hint": "Marquez au moins une technique comme en cours ou complétée dans chaque catégorie."
+    },
+    "early_bird": {
+      "name": "Lève-tôt",
+      "description": "Entraînez-vous avant 7h. Le samouraï matinal attrape la technique.",
+      "hint": "Ayez une activité enregistrée avant 7h."
+    },
+    "night_owl": {
+      "name": "Oiseau de nuit",
+      "description": "Entraînez-vous après 22h. La lune veille sur vous.",
+      "hint": "Ayez une activité enregistrée après 22h."
+    },
+    "weekend_warrior": {
+      "name": "Guerrier du week-end",
+      "description": "Entraînez-vous un samedi ou un dimanche.",
+      "hint": "Ayez une activité un week-end."
+    },
+    "bright_day": {
+      "name": "Journée radieuse",
+      "description": "Enregistrez 10 actions en une seule journée.",
+      "hint": "Effectuez 10 actions combinées (progression + quiz) en un jour."
+    },
+    "belt_collector": {
+      "name": "Collectionneur de ceintures",
+      "description": "Faites approuver votre première validation de ceinture.",
+      "hint": "Complétez une ceinture et faites-la valider par votre Sensei."
+    }
+  },
+
   "settings": {
     "title": "Paramètres",
     "subtitle": "Gérez votre profil, votre compte, vos notifications et vos préférences de sécurité.",
@@ -1434,6 +1614,8 @@
   },
 
   "competition": {
+    "earnedBadges": "Badges obtenus",
+    "noBadgesYet": "Aucun badge obtenu pour le moment. Continuez à vous entraîner !",
     "pendingApprovalTitle": "Compte en attente d'approbation",
     "pendingApprovalSub": "Votre inscription est en cours d'examen par votre Sensei. Vous apparaîtrez sur le classement et commencerez à gagner de l'XP dès que votre compte sera approuvé.",
     "heading": "Classement",

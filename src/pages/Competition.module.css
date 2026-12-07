@@ -427,6 +427,7 @@
   border-left: 3px solid var(--color-gold);
   border-radius: 10px;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  cursor: pointer; /* <-- ADD THIS LINE */
 }
 
 .row:hover {

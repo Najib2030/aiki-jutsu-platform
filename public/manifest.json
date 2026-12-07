@@ -2,7 +2,7 @@
   "name": "Aiki Jutsu — Digital Dojo",
   "short_name": "Aiki Jutsu",
   "description": "The ultimate digital dojo for tracking your martial arts journey.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#f4f1ea",
   "theme_color": "#8b2c24",

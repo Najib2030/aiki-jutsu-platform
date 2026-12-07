@@ -9,6 +9,7 @@ import { Medal, Search, X, Users, Sparkles, ShieldAlert } from 'lucide-react';
 import { BELT_OPTIONS, BELT_COLORS, getBeltLabel } from '../utils/experience';
 import { getStudentXP, getTier } from '../utils/badges';
 import Loading from '../components/Loading';
+import LeaderboardStudentModal from '../components/LeaderboardStudentModal';
 import styles from './Competition.module.css';
 
 function beltTextColor(belt) {
@@ -24,14 +25,18 @@ function formatXp(n) {
 }
 
 // ─── Podium card ────────────────────────────────────────────
-function PodiumCard({ entry, rank, currentUid, t }) {
+function PodiumCard({ entry, rank, currentUid, t, onClick }) {
   const tier = getTier(entry.xp);
   const beltColor = BELT_COLORS[entry.belt] || '#ccc';
   const isMe = entry.id === currentUid;
 
   return (
     <div className={`${styles.podiumCol} ${styles[`podiumCol${rank}`]}`}>
-      <div className={`${styles.podiumCard} ${isMe ? styles.podiumYou : ''}`}>
+      <div 
+        className={`${styles.podiumCard} ${isMe ? styles.podiumYou : ''}`}
+        onClick={onClick}
+        style={{ cursor: 'pointer' }}
+      >
         <div className={styles.podiumMedal} aria-hidden="true">
           {rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉'}
         </div>
@@ -88,6 +93,8 @@ export default function Competition() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [beltFilter, setBeltFilter] = useState('all');
+  
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
   const currentUid = currentUser?.uid || null;
   const isStudent = userData?.role === 'student';
@@ -101,7 +108,6 @@ export default function Competition() {
           query(collection(db, 'users'), where('role', '==', 'student'))
         );
 
-        // Global ordering (no rank field yet — ranks are computed per-view)
         const list = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .filter((s) =>
@@ -118,7 +124,12 @@ export default function Competition() {
               belt: s.belt || 'yellow',
               profileImageUrl: s.profileImageUrl || null,
               claimedCount: claimed.length,
+              claimedBadges: claimed,
               xp: getStudentXP(claimed),
+              // NEW: Include personal info for the modal
+              age: s.age || null,
+              joinedDate: s.joinedDate || null,
+              createdAt: s.createdAt || null,
             };
           })
           .sort((a, b) => {
@@ -141,10 +152,6 @@ export default function Competition() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Belt-scoped ranking ──────────────────────────────────
-  // When the belt filter is active, we re-rank within that belt
-  // (so yellow-belt students get their own #1, #2, #3…).
-  // The name search does NOT re-rank — it only hides rows below.
   const beltFilteredStudents = useMemo(() => {
     const base =
       beltFilter === 'all'
@@ -161,7 +168,6 @@ export default function Competition() {
     );
   }, [beltFilteredStudents, search]);
 
-  // ── Hero stats (all reflect the current belt filter) ─────
   const totalInView = beltFilteredStudents.length;
   const topXpInView = totalInView > 0 ? beltFilteredStudents[0].xp : 0;
   const avgXpInView = totalInView > 0
@@ -175,7 +181,6 @@ export default function Competition() {
 
   const podium = beltFilteredStudents.slice(0, 3);
 
-  // Belts that appear in the *global* list — filter never offers an empty option
   const availableBelts = useMemo(() => {
     const present = new Set(students.map((s) => s.belt));
     return BELT_OPTIONS.filter((b) => present.has(b.value)).map((b) => b.value);
@@ -187,7 +192,6 @@ export default function Competition() {
     setBeltFilter('all');
   };
 
-  // ── Render guards ────────────────────────────────────────
   if (loading) return <Loading text={t('competition.loading')} />;
 
   if (error) {
@@ -202,7 +206,6 @@ export default function Competition() {
 
   return (
     <div className={styles.page}>
-      {/* Hero */}
       <section className={styles.hero}>
         <div className={styles.heroText}>
           <h1 className={styles.heroTitle}>
@@ -245,7 +248,6 @@ export default function Competition() {
         </div>
       </section>
 
-      {/* 👇 Add the Pending Approval Banner 👇 */}
       {isUnapproved && (
         <div className={styles.pendingBanner}>
           <div className={styles.pendingIcon}>
@@ -258,7 +260,6 @@ export default function Competition() {
         </div>
       )}
 
-      {/* No students at all */}
       {students.length === 0 && (
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>
@@ -269,20 +270,18 @@ export default function Competition() {
         </div>
       )}
 
-      {/* Podium — top 3 of the current belt-filtered pool */}
       {podium.length > 0 && (
         <section className={styles.podium}>
           {podium[1]
-            ? <PodiumCard entry={podium[1]} rank={2} currentUid={currentUid} t={t} />
+            ? <PodiumCard entry={podium[1]} rank={2} currentUid={currentUid} t={t} onClick={() => setSelectedStudent(podium[1])} />
             : <div className={styles.podiumPlaceholder} aria-hidden="true" />}
-          <PodiumCard entry={podium[0]} rank={1} currentUid={currentUid} t={t} />
+          <PodiumCard entry={podium[0]} rank={1} currentUid={currentUid} t={t} onClick={() => setSelectedStudent(podium[0])} />
           {podium[2]
-            ? <PodiumCard entry={podium[2]} rank={3} currentUid={currentUid} t={t} />
+            ? <PodiumCard entry={podium[2]} rank={3} currentUid={currentUid} t={t} onClick={() => setSelectedStudent(podium[2])} />
             : <div className={styles.podiumPlaceholder} aria-hidden="true" />}
         </section>
       )}
 
-      {/* Your position card (students only, when outside top 3 of the current view) */}
       {isStudent && myRankedEntry && myRankedEntry.filteredRank > 3 && (
         <section className={styles.yourPosition}>
           <div className={styles.yourPositionLabel}>{t('competition.yourPosition')}</div>
@@ -329,7 +328,6 @@ export default function Competition() {
         </section>
       )}
 
-      {/* Filter bar */}
       {students.length > 0 && (
         <div className={styles.filterBar}>
           <div className={styles.filterField}>
@@ -363,7 +361,6 @@ export default function Competition() {
         </div>
       )}
 
-      {/* List */}
       {students.length > 0 && (
         filtered.length === 0 ? (
           <div className={styles.emptyState}>
@@ -382,6 +379,7 @@ export default function Competition() {
                 <div
                   key={entry.id}
                   className={`${styles.row} ${isMe ? styles.youRow : ''}`}
+                  onClick={() => setSelectedStudent(entry)}
                 >
                   <div className={styles.rank}>
                     {entry.filteredRank === 1 ? '🥇'
@@ -446,7 +444,6 @@ export default function Competition() {
         )
       )}
 
-      {/* CTA for students */}
       {isStudent && students.length > 0 && (
         <Link to="/rewards" className={styles.ctaCard}>
           <div className={styles.ctaIcon}>🎯</div>
@@ -457,6 +454,13 @@ export default function Competition() {
           <div className={styles.ctaArrow}>→</div>
         </Link>
       )}
+
+      <LeaderboardStudentModal 
+        isOpen={!!selectedStudent} 
+        student={selectedStudent} 
+        rank={selectedStudent?.filteredRank}
+        onClose={() => setSelectedStudent(null)} 
+      />
     </div>
   );
 }

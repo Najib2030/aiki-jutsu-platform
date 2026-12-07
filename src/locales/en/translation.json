@@ -12,6 +12,8 @@
     "delete": "Delete"
   },
 
+  "emptyState": "No messages yet — be the first to say hello!",
+
   "time": {
     "justNow": "just now",
     "minutesAgo": "{{count}}m ago",
@@ -1193,6 +1195,184 @@
     }
   },
 
+  "badges": {
+    "categories": {
+      "all": "All",
+      "progression": "Progression",
+      "dedication": "Dedication",
+      "performance": "Performance",
+      "mastery": "Mastery",
+      "special": "Special"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "unlockHint": "<strong>How to unlock:</strong> {{hint}}",
+    "first_step": {
+      "name": "First Step",
+      "description": "Complete your very first technique. Every journey begins with a single step.",
+      "hint": "Mark any technique as completed on the Progress page."
+    },
+    "yellow_warrior": {
+      "name": "Yellow Warrior",
+      "description": "Master all Yellow Belt techniques and have your Sensei validate the belt.",
+      "hint": "Complete every yellow belt technique, then request validation from your Sensei."
+    },
+    "orange_horizon": {
+      "name": "Orange Horizon",
+      "description": "Complete the Orange Belt curriculum and receive validation.",
+      "hint": "Complete every orange belt technique, then request validation from your Sensei."
+    },
+    "green_path": {
+      "name": "Green Path",
+      "description": "Walk the Green Belt path to its end and be validated.",
+      "hint": "Complete every green belt technique, then request validation from your Sensei."
+    },
+    "blue_depths": {
+      "name": "Blue Depths",
+      "description": "Dive into the Blue Belt and emerge validated.",
+      "hint": "Complete every blue belt technique, then request validation from your Sensei."
+    },
+    "brown_foundation": {
+      "name": "Brown Foundation",
+      "description": "Solidify your foundation with the full Brown Belt and validation.",
+      "hint": "Complete every brown belt technique, then request validation from your Sensei."
+    },
+    "black_mastery": {
+      "name": "Black Mastery",
+      "description": "Conquer the Black Belt and earn your Sensei's validation.",
+      "hint": "Complete every black belt technique, then request validation from your Sensei."
+    },
+    "dan_1_master": {
+      "name": "Dan 1 Master",
+      "description": "Achieve the rank of Dan 1. You are a Sensei.",
+      "hint": "Have a Black Belt validation approved by your Sensei."
+    },
+    "welcome_aboard": {
+      "name": "Welcome Aboard",
+      "description": "You joined the dojo. The path begins.",
+      "hint": "Create your account."
+    },
+    "consistent_samurai": {
+      "name": "Consistent Samurai",
+      "description": "Train 5 days in a row. Consistency is the key.",
+      "hint": "Have activity on 5 consecutive days."
+    },
+    "week_warrior": {
+      "name": "Week Warrior",
+      "description": "Complete a full week of training.",
+      "hint": "Have activity on 7 consecutive days."
+    },
+    "fortnight_fighter": {
+      "name": "Fortnight Fighter",
+      "description": "Two weeks of uninterrupted training.",
+      "hint": "Have activity on 14 consecutive days."
+    },
+    "monthly_master": {
+      "name": "Monthly Master",
+      "description": "A month of daily discipline.",
+      "hint": "Have activity on 30 consecutive days."
+    },
+    "century_club": {
+      "name": "Century Club",
+      "description": "One hundred days. Legendary dedication.",
+      "hint": "Have activity on 100 consecutive days."
+    },
+    "quiz_rookie": {
+      "name": "Quiz Rookie",
+      "description": "Complete your first quiz.",
+      "hint": "Take any quiz."
+    },
+    "quiz_veteran": {
+      "name": "Quiz Veteran",
+      "description": "Ten quizzes under your belt.",
+      "hint": "Complete 10 quizzes."
+    },
+    "quiz_master": {
+      "name": "Quiz Master",
+      "description": "Fifty quizzes completed. You know your stuff.",
+      "hint": "Complete 50 quizzes."
+    },
+    "perfect_score": {
+      "name": "Perfect Score",
+      "description": "Ace a quiz with 100%.",
+      "hint": "Score 100% on any quiz."
+    },
+    "sharpshooter": {
+      "name": "Sharpshooter",
+      "description": "Five quizzes in a row above 80%.",
+      "hint": "Score 80%+ on 5 consecutive quizzes."
+    },
+    "perfectionist": {
+      "name": "Perfectionist",
+      "description": "Three perfect quiz scores.",
+      "hint": "Score 100% on 3 different quizzes."
+    },
+    "quiz_scholar": {
+      "name": "Quiz Scholar",
+      "description": "Maintain an 80%+ average across 10+ quizzes.",
+      "hint": "Reach an 80% average after at least 10 quizzes."
+    },
+    "halfway_there": {
+      "name": "Halfway There",
+      "description": "50% of the syllabus mastered.",
+      "hint": "Complete half of all your accessible techniques."
+    },
+    "almost_there": {
+      "name": "Almost There",
+      "description": "75% of the syllabus mastered.",
+      "hint": "Complete 75% of all your accessible techniques."
+    },
+    "completionist": {
+      "name": "Completionist",
+      "description": "Master every accessible technique.",
+      "hint": "Complete 100% of your syllabus."
+    },
+    "speed_learner": {
+      "name": "Speed Learner",
+      "description": "Complete 5 techniques in a single day.",
+      "hint": "Mark 5 techniques as completed within 24 hours."
+    },
+    "category_master": {
+      "name": "Category Master",
+      "description": "Fully complete a whole category.",
+      "hint": "Complete every technique in any single category."
+    },
+    "explorer": {
+      "name": "Explorer",
+      "description": "Start learning in every category.",
+      "hint": "Mark at least one technique as learning or completed in every category."
+    },
+    "early_bird": {
+      "name": "Early Bird",
+      "description": "Train before 7 AM. The early samurai catches the technique.",
+      "hint": "Have any activity logged before 7 AM."
+    },
+    "night_owl": {
+      "name": "Night Owl",
+      "description": "Train after 10 PM. The moon watches over you.",
+      "hint": "Have any activity logged after 10 PM."
+    },
+    "weekend_warrior": {
+      "name": "Weekend Warrior",
+      "description": "Train on a Saturday or Sunday.",
+      "hint": "Have any activity on a weekend."
+    },
+    "bright_day": {
+      "name": "Bright Day",
+      "description": "Log 10 actions in a single day.",
+      "hint": "Perform 10 combined actions (progress + quizzes) in one day."
+    },
+    "belt_collector": {
+      "name": "Belt Collector",
+      "description": "Have your first belt validation approved.",
+      "hint": "Complete a belt and get it validated by your Sensei."
+    }
+  },
+
   "settings": {
     "title": "Settings",
     "subtitle": "Manage your profile, account, notifications, and security preferences.",
@@ -1434,6 +1614,8 @@
   },
 
   "competition": {
+    "earnedBadges": "Earned Badges",
+    "noBadgesYet": "No badges earned yet. Keep training!",
     "pendingApprovalTitle": "Account Pending Approval",
     "pendingApprovalSub": "Your registration is currently being reviewed by your Sensei. You will appear on the leaderboard and start earning XP once your account is approved.",
     "heading": "Leaderboard",
