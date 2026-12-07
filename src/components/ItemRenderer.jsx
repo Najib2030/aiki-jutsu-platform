@@ -55,17 +55,27 @@ function NamesBody({ item }) {
   );
 }
 
+// ★ UPDATED: Hide the active language from the list
 function TranslationsBody({ item }) {
-  const { fr, ar } = item.names || {};
+  const { i18n } = useTranslation();
+  const activeLang = (i18n.language || 'en').split('-')[0];
+  const { en, fr, ar } = item.names || {};
+
   return (
     <div className={styles.translationsBlock}>
-      {fr && (
+      {en && activeLang !== 'en' && (
+        <div className={styles.translationRow}>
+          <span className={styles.langLabel}>EN</span>
+          <span>{en}</span>
+        </div>
+      )}
+      {fr && activeLang !== 'fr' && (
         <div className={styles.translationRow}>
           <span className={styles.langLabel}>FR</span>
           <span>{fr}</span>
         </div>
       )}
-      {ar && (
+      {ar && activeLang !== 'ar' && (
         <div className={styles.translationRow} dir="rtl">
           <span className={styles.langLabel}>AR</span>
           <span>{ar}</span>
@@ -209,23 +219,25 @@ function ImagesBody({ item }) {
   );
 }
 
+// ★ DescriptionBody now only shows the active language
 function DescriptionBody({ item }) {
-  const { en, fr, ar } = item.description || {};
+  const { i18n } = useTranslation();
+  const activeLang = (i18n.language || 'en').split('-')[0];
+  const descriptions = item.description || {};
+  
+  // Get description for current language, fallback to English
+  const text = descriptions[activeLang] || descriptions.en;
+
+  if (!text) return null;
+
   return (
     <div className={styles.descriptionBlock}>
-      {en && <p className={styles.descEn}>{en}</p>}
-      {fr && (
-        <div className={styles.descSub}>
-          <span className={styles.langLabel}>FR</span>
-          <p>{fr}</p>
-        </div>
-      )}
-      {ar && (
-        <div className={styles.descSub} dir="rtl">
-          <span className={styles.langLabel}>AR</span>
-          <p>{ar}</p>
-        </div>
-      )}
+      <p 
+        className={styles.descEn} 
+        dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
+      >
+        {text}
+      </p>
     </div>
   );
 }
