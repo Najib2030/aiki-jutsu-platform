@@ -11,43 +11,26 @@ import Loading from '../components/Loading';
 
 const BELT_ORDER = ['yellow', 'orange', 'green', 'blue', 'brown', 'black', 'dan1'];
 
-// `id` stays stable (used for query type + saving to DB). `labelKey` and
-// `descriptionKey` are resolved with `t()` at render time.
 const QUIZ_TYPES = [
-  {
-    id: 'ja-to-en',
-    labelKey: 'quizzes.typeJaToEn',
-    descriptionKey: 'quizzes.typeJaToEnDesc',
-    icon: '語',
-  },
-  {
-    id: 'en-to-ja',
-    labelKey: 'quizzes.typeEnToJa',
-    descriptionKey: 'quizzes.typeEnToJaDesc',
-    icon: '英',
-  },
-  {
-    id: 'image-to-ja',
-    labelKey: 'quizzes.typeImageToJa',
-    descriptionKey: 'quizzes.typeImageToJaDesc',
-    icon: '絵',
-  },
-  {
-    id: 'mixed',
-    labelKey: 'quizzes.typeMixed',
-    descriptionKey: 'quizzes.typeMixedDesc',
-    icon: '乱',
-  },
+  { id: 'ja-to-en', labelKey: 'quizzes.typeJaToEn', descriptionKey: 'quizzes.typeJaToEnDesc', icon: '語' },
+  { id: 'en-to-ja', labelKey: 'quizzes.typeEnToJa', descriptionKey: 'quizzes.typeEnToJaDesc', icon: '英' },
+  { id: 'ja-to-ar', labelKey: 'quizzes.typeJaToAr', descriptionKey: 'quizzes.typeJaToArDesc', icon: '阿' },
+  { id: 'ar-to-ja', labelKey: 'quizzes.typeArToJa', descriptionKey: 'quizzes.typeArToJaDesc', icon: 'ع' },
+  { id: 'ja-to-fr', labelKey: 'quizzes.typeJaToFr', descriptionKey: 'quizzes.typeJaToFrDesc', icon: '仏' },
+  { id: 'fr-to-ja', labelKey: 'quizzes.typeFrToJa', descriptionKey: 'quizzes.typeFrToJaDesc', icon: 'Fr' },
+  { id: 'mixed', labelKey: 'quizzes.typeMixed', descriptionKey: 'quizzes.typeMixedDesc', icon: '乱' },
 ];
 
 const QUESTION_COUNTS = [10, 15, 20, 0]; // 0 = all
 
-// Short badges shown on question/review cards — technical abbreviations,
-// language-neutral.
+// Short badges shown on question/review cards
 const TYPE_BADGE = {
   'ja-to-en': 'JP → EN',
   'en-to-ja': 'EN → JP',
-  'image-to-ja': 'IMG → JP',
+  'ja-to-ar': 'JP → AR',
+  'ar-to-ja': 'AR → JP',
+  'ja-to-fr': 'JP → FR',
+  'fr-to-ja': 'FR → JP',
 };
 
 // ─── Data helpers ────────────────────────────────────────────────
@@ -82,48 +65,23 @@ function shuffle(arr) {
   return copy;
 }
 
-function getItemImages(item) {
-  const list = item.images?.length
-    ? item.images
-    : item.imageUrl
-    ? [{ url: item.imageUrl }]
-    : [];
-  return list.map(img => img.url).filter(Boolean);
-}
-
 function hasName(item, field) {
   return !!(item.names?.[field] && item.names[field].trim());
 }
 
 function canBuildQuestion(item, type) {
-  switch (type) {
-    case 'ja-to-en':
-      return hasName(item, 'ja') && hasName(item, 'en');
-    case 'en-to-ja':
-      return hasName(item, 'ja') && hasName(item, 'en');
-    case 'image-to-ja':
-      return hasName(item, 'ja') && getItemImages(item).length > 0;
-    default:
-      return false;
-  }
+  if (type === 'mixed') return false;
+  const [lang1, lang2] = type.split('-to-');
+  return hasName(item, lang1) && hasName(item, lang2);
 }
 
 function buildQuestion(item, type, pool) {
-  const ja = item.names?.ja?.trim();
-  const en = item.names?.en?.trim();
-  const imageUrls = getItemImages(item);
-
-  let prompt, correctAnswer, distractField;
-  switch (type) {
-    case 'ja-to-en':
-      prompt = ja; correctAnswer = en; distractField = 'en'; break;
-    case 'en-to-ja':
-      prompt = en; correctAnswer = ja; distractField = 'ja'; break;
-    case 'image-to-ja':
-      prompt = 'Identify this technique'; correctAnswer = ja; distractField = 'ja'; break;
-    default:
-      return null;
-  }
+  if (type === 'mixed') return null;
+  const [lang1, lang2] = type.split('-to-');
+  
+  const prompt = item.names?.[lang1]?.trim();
+  const correctAnswer = item.names?.[lang2]?.trim();
+  const distractField = lang2;
 
   const distractors = shuffle(
     pool
@@ -140,17 +98,19 @@ function buildQuestion(item, type, pool) {
     itemId: item.id,
     type,
     prompt,
-    imageUrls: type === 'image-to-ja' ? imageUrls : [],
+    imageUrls: [],
     correctAnswer,
     options: shuffle([correctAnswer, ...distractors]),
   };
 }
 
-function generateQuiz(pool, type, count) {
-  const types =
-    type === 'mixed' ? ['ja-to-en', 'en-to-ja', 'image-to-ja'] : [type];
+function generateQuiz(pool, selectedTypes, count) {
+  let activeTypes = [...selectedTypes];
+  if (activeTypes.includes('mixed')) {
+    activeTypes = ['ja-to-en', 'en-to-ja', 'ja-to-ar', 'ar-to-ja', 'ja-to-fr', 'fr-to-ja'];
+  }
 
-  const usable = pool.filter(item => types.some(t => canBuildQuestion(item, t)));
+  const usable = pool.filter(item => activeTypes.some(t => canBuildQuestion(item, t)));
   if (usable.length < 4) return [];
 
   const shuffled = shuffle(usable);
@@ -159,7 +119,7 @@ function generateQuiz(pool, type, count) {
 
   for (const item of shuffled) {
     if (questions.length >= target) break;
-    const supported = types.filter(t => canBuildQuestion(item, t));
+    const supported = activeTypes.filter(t => canBuildQuestion(item, t));
     if (supported.length === 0) continue;
     const qType = supported[Math.floor(Math.random() * supported.length)];
     const q = buildQuestion(item, qType, pool);
@@ -168,7 +128,6 @@ function generateQuiz(pool, type, count) {
   return questions;
 }
 
-// Universal short units — `s` and `m` are understood across languages.
 function formatDuration(seconds) {
   if (seconds < 60) return `${seconds}s`;
   return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
@@ -201,9 +160,12 @@ export default function Quizzes() {
   const [setupTab, setSetupTab] = useState('new'); // 'new' | 'history'
 
   // Setup
-  const [quizType, setQuizType] = useState('mixed');
+  const [selectedTypes, setSelectedTypes] = useState(['mixed']);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [questionCount, setQuestionCount] = useState(10);
+  
+  // Custom Question Count
+  const [isCustomCount, setIsCustomCount] = useState(false);
 
   // Quiz
   const [questions, setQuestions] = useState([]);
@@ -266,16 +228,6 @@ export default function Quizzes() {
     return () => clearInterval(id);
   }, [view, startTime]);
 
-  // ─── Preload next question's images ─────────────────────────
-  useEffect(() => {
-    if (view !== 'quiz' || questions.length === 0) return;
-    const nextQ = questions[currentIndex + 1];
-    nextQ?.imageUrls?.forEach(url => {
-      const img = new Image();
-      img.src = url;
-    });
-  }, [view, currentIndex, questions]);
-
   // ─── Derived pools ──────────────────────────────────────────
   const pool = useMemo(
     () =>
@@ -285,11 +237,23 @@ export default function Quizzes() {
     [allItems, selectedCategories]
   );
 
+  const activeTypesForCount = useMemo(() => {
+    if (selectedTypes.includes('mixed')) {
+      return ['ja-to-en', 'en-to-ja', 'ja-to-ar', 'ar-to-ja', 'ja-to-fr', 'fr-to-ja'];
+    }
+    return selectedTypes;
+  }, [selectedTypes]);
+
   const availableCount = useMemo(() => {
-    const types =
-      quizType === 'mixed' ? ['ja-to-en', 'en-to-ja', 'image-to-ja'] : [quizType];
-    return pool.filter(item => types.some(tp => canBuildQuestion(item, tp))).length;
-  }, [pool, quizType]);
+    return pool.filter(item => activeTypesForCount.some(tp => canBuildQuestion(item, tp))).length;
+  }, [pool, activeTypesForCount]);
+
+  // Auto-clamp questionCount if the available pool shrinks
+  useEffect(() => {
+    if (isCustomCount && questionCount > availableCount) {
+      setQuestionCount(Math.max(4, availableCount));
+    }
+  }, [availableCount, isCustomCount, questionCount]);
 
   const maxQuestions = questionCount === 0
     ? availableCount
@@ -322,10 +286,38 @@ export default function Quizzes() {
   }, [categoryItemCounts]);
 
   // ─── Handlers ───────────────────────────────────────────────
+  const toggleType = (id) => {
+    if (id === 'mixed') {
+      setSelectedTypes(['mixed']);
+      return;
+    }
+    setSelectedTypes(prev => {
+      if (prev.includes(id)) {
+        const next = prev.filter(t => t !== id);
+        return next.length === 0 ? ['mixed'] : next;
+      } else {
+        const withoutMixed = prev.filter(t => t !== 'mixed');
+        return [...withoutMixed, id];
+      }
+    });
+  };
+
   const toggleCategory = catId => {
     setSelectedCategories(prev =>
       prev.includes(catId) ? prev.filter(c => c !== catId) : [...prev, catId]
     );
+  };
+
+  const handleCustomCountChange = (e) => {
+    const val = parseInt(e.target.value, 10);
+    if (isNaN(val)) {
+      setQuestionCount('');
+      return;
+    }
+    // Clamp between 4 and availableCount
+    if (val > availableCount) setQuestionCount(availableCount);
+    else if (val < 4 && val !== 0) setQuestionCount(4);
+    else setQuestionCount(val);
   };
 
   const startQuiz = () => {
@@ -333,7 +325,8 @@ export default function Quizzes() {
       setError(t('quizzes.notEnoughConfig'));
       return;
     }
-    const generated = generateQuiz(pool, quizType, questionCount);
+    const countToUse = questionCount === '' ? 4 : questionCount;
+    const generated = generateQuiz(pool, selectedTypes, countToUse);
     if (generated.length === 0) {
       setError(t('quizzes.generateFailed'));
       return;
@@ -381,7 +374,7 @@ export default function Quizzes() {
         total: finalAnswers.length,
         percentage: Math.round((score / finalAnswers.length) * 100),
         duration,
-        quizType,
+        quizType: selectedTypes,
         categories: selectedCategories,
         completedAt: new Date(),
         answers: finalAnswers.map(a => ({
@@ -414,7 +407,8 @@ export default function Quizzes() {
   };
 
   const retrySameSettings = () => {
-    const generated = generateQuiz(pool, quizType, questionCount);
+    const countToUse = questionCount === '' ? 4 : questionCount;
+    const generated = generateQuiz(pool, selectedTypes, countToUse);
     if (generated.length === 0) return resetToSetup();
     setQuestions(generated);
     setCurrentIndex(0);
@@ -587,22 +581,23 @@ export default function Quizzes() {
 
             {allItems.length >= 4 && (
               <>
-                {/* Step 1 — Type */}
+                {/* Step 1 — Type (Multi-select) */}
                 <div className={styles.setupSection}>
                   <div className={styles.sectionHeader}>
                     <span className={styles.stepBadge}>1</span>
                     <h2 className={styles.sectionTitle}>{t('quizzes.step1Title')}</h2>
+                    <span className={styles.sectionHint}>{t('quizzes.step1Hint', 'Select one or more types')}</span>
                   </div>
                   <div className={styles.typeGrid}>
                     {QUIZ_TYPES.map(tp => {
-                      const active = quizType === tp.id;
+                      const active = selectedTypes.includes(tp.id);
                       return (
                         <button
                           key={tp.id}
                           className={`${styles.typeCard} ${
                             active ? styles.typeCardActive : ''
                           }`}
-                          onClick={() => setQuizType(tp.id)}
+                          onClick={() => toggleType(tp.id)}
                         >
                           <div className={styles.typeIcon}>{tp.icon}</div>
                           <div className={styles.typeBody}>
@@ -649,7 +644,7 @@ export default function Quizzes() {
                           onClick={() => toggleCategory(c.id)}
                           title={t('quizzes.catChipTooltip', { count })}
                         >
-                          {c.names?.en || t('quizzes.untitled')}
+                          {c.names?.[i18n.language] || c.names?.en || t('quizzes.untitled')}
                           <span className={styles.catChipCount}>{count}</span>
                         </button>
                       );
@@ -665,7 +660,7 @@ export default function Quizzes() {
                   </div>
                   <div className={styles.countRow}>
                     {QUESTION_COUNTS.map(n => {
-                      const active = questionCount === n;
+                      const active = questionCount === n && !isCustomCount;
                       const label = n === 0 ? t('quizzes.allCount') : n;
                       return (
                         <button
@@ -673,12 +668,59 @@ export default function Quizzes() {
                           className={`${styles.countBtn} ${
                             active ? styles.countBtnActive : ''
                           }`}
-                          onClick={() => setQuestionCount(n)}
+                          onClick={() => {
+                            setQuestionCount(n);
+                            setIsCustomCount(false);
+                          }}
                         >
                           {label}
                         </button>
                       );
                     })}
+                    
+                    {/* Custom Count Button / Input */}
+                    {isCustomCount ? (
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        background: '#fdfaf5',
+                        border: '2px solid var(--color-bengara)',
+                        borderRadius: '8px',
+                        padding: '0 12px',
+                        height: '100%',
+                        minHeight: '42px'
+                      }}>
+                        <input
+                          type="number"
+                          value={questionCount}
+                          onChange={handleCustomCountChange}
+                          min={11}
+                          max={availableCount}
+                          style={{
+                            width: '60px',
+                            border: 'none',
+                            background: 'transparent',
+                            outline: 'none',
+                            fontSize: '1rem',
+                            fontWeight: 'bold',
+                            color: 'var(--color-bengara)'
+                          }}
+                          autoFocus
+                        />
+                        <span style={{ fontSize: '0.8rem', color: 'var(--color-sumi-light)' }}>/ {availableCount}</span>
+                      </div>
+                    ) : (
+                      <button
+                        className={`${styles.countBtn} ${isCustomCount ? styles.countBtnActive : ''}`}
+                        onClick={() => {
+                          setIsCustomCount(true);
+                          if (questionCount === 0) setQuestionCount(Math.min(25, availableCount));
+                        }}
+                      >
+                        {t('quizzes.custom', 'Custom')}
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -698,14 +740,16 @@ export default function Quizzes() {
                     <div className={styles.startSummaryLine}>
                       <span className={styles.startKey}>{t('quizzes.typeLabel')}</span>
                       <span className={styles.startVal}>
-                        {t(QUIZ_TYPES.find(tp => tp.id === quizType)?.labelKey || quizType)}
+                        {selectedTypes.includes('mixed') 
+                          ? t('quizzes.typeMixed') 
+                          : selectedTypes.map(tp => t(QUIZ_TYPES.find(x => x.id === tp)?.labelKey || tp)).join(', ')}
                       </span>
                     </div>
                   </div>
                   <button
                     className={styles.startBtn}
                     onClick={startQuiz}
-                    disabled={availableCount < 4}
+                    disabled={availableCount < 10 || (isCustomCount && !questionCount)}
                   >
                     {t('quizzes.startQuiz')}
                   </button>
@@ -729,10 +773,14 @@ export default function Quizzes() {
                   const pct = h.percentage || 0;
                   const tone =
                     pct >= 80 ? 'great' : pct >= 60 ? 'good' : 'low';
-                  const historyLabel = t(
-                    QUIZ_TYPES.find(tp => tp.id === h.quizType)?.labelKey || '',
-                    { defaultValue: h.quizType }
-                  );
+                  
+                  const typesArr = Array.isArray(h.quizType) ? h.quizType : (h.quizType ? h.quizType.split(',') : []);
+                  const historyLabel = typesArr.map(tp => {
+                    if (tp === 'mixed') return t('quizzes.typeMixed');
+                    const found = QUIZ_TYPES.find(x => x.id === tp.trim());
+                    return found ? t(found.labelKey) : tp;
+                  }).join(' + ');
+
                   return (
                     <div key={h.id} className={styles.historyItem}>
                       <div
@@ -745,7 +793,7 @@ export default function Quizzes() {
                       </div>
                       <div className={styles.historyInfo}>
                         <div className={styles.historyType}>
-                          {historyLabel}
+                          {historyLabel || t('quizzes.questionFallback')}
                         </div>
                         <div className={styles.historyMeta}>
                           {formatDate(h.completedAt, i18n.language)} · {formatDuration(h.duration)}
@@ -807,46 +855,12 @@ export default function Quizzes() {
         <div className={styles.questionCard}>
           <span className={styles.qTypeBadge}>{TYPE_BADGE[q.type] || t('quizzes.questionFallback')}</span>
 
-          {q.imageUrls?.length > 0 ? (
-            <div className={styles.questionImageWrap} key={currentIndex}>
-              <div
-                className={styles.questionImageGrid}
-                data-count={Math.min(q.imageUrls.length, 9)}
-              >
-                {q.imageUrls.map((url, i) => (
-                  <a
-                    key={i}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.questionImageLink}
-                    title={t('quizzes.imageOpenFull')}
-                  >
-                    <img
-                      src={url}
-                      alt={t('quizzes.techniqueImageAlt', { index: i + 1 })}
-                      className={styles.questionImage}
-                      loading="eager"
-                    />
-                  </a>
-                ))}
-              </div>
-              <p className={styles.questionPrompt}>
-                {q.type === 'image-to-ja'
-                  ? t('quizzes.promptIdentify')
-                  : q.prompt}
-              </p>
+          <div className={styles.promptWrap} key={currentIndex}>
+            <div className={styles.promptLabel}>
+              {q.type.startsWith('ja') ? t('quizzes.promptJapanese') : t('quizzes.promptEnglish')}
             </div>
-          ) : (
-            <div className={styles.promptWrap} key={currentIndex}>
-              <div className={styles.promptLabel}>
-                {q.type === 'ja-to-en'
-                  ? t('quizzes.promptJapanese')
-                  : t('quizzes.promptEnglish')}
-              </div>
-              <div className={styles.promptText}>{q.prompt}</div>
-            </div>
-          )}
+            <div className={styles.promptText}>{q.prompt}</div>
+          </div>
 
           <div className={styles.optionsGrid}>
             {q.options.map((opt, i) => {
@@ -973,24 +987,6 @@ export default function Quizzes() {
                     </span>
                     {a.question.prompt}
                   </div>
-
-                  {a.question.imageUrls?.length > 0 && (
-                    <div className={styles.reviewThumbs}>
-                      {a.question.imageUrls.slice(0, 4).map((url, j) => (
-                        <img
-                          key={j}
-                          src={url}
-                          alt=""
-                          className={styles.reviewThumb}
-                        />
-                      ))}
-                      {a.question.imageUrls.length > 4 && (
-                        <span className={styles.reviewThumbMore}>
-                          +{a.question.imageUrls.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  )}
 
                   {!a.correct && (
                     <div className={styles.reviewDetail}>

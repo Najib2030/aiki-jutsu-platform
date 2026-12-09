@@ -346,7 +346,6 @@
 
 .countBtn:hover {
   border-color: var(--color-gold);
-  color: var(--color-sumi);
 }
 
 .countBtnActive {

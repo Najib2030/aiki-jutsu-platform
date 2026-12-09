@@ -236,6 +236,8 @@
     "allTime": "All-time",
     "best": "Best",
     "average": "Average",
+    "progressByCategory": "Progress by Category",
+    "updateError": "Failed to update progress. Please check your permissions.",
     "acrossAttempts": "Across attempts"
   },
 
@@ -920,7 +922,17 @@
     "typeEnToJaDesc": "Read the English name, choose the correct Japanese technique.",
     "typeImageToJa": "Image → Japanese",
     "typeImageToJaDesc": "Look at technique images and identify their Japanese name.",
+    "step1Hint": "Select one or more types",
+    "typeJaToAr": "Japanese → Arabic",
+    "typeJaToArDesc": "Read the Japanese name, choose the correct Arabic translation.",
+    "typeArToJa": "Arabic → Japanese",
+    "typeArToJaDesc": "Read the Arabic name, choose the correct Japanese technique.",
+    "typeJaToFr": "Japanese → French",
+    "typeJaToFrDesc": "Read the Japanese name, choose the correct French translation.",
+    "typeFrToJa": "French → Japanese",
+    "typeFrToJaDesc": "Read the French name, choose the correct Japanese technique.",
     "typeMixed": "Mixed Mode",
+    "outOf": "out of",
     "typeMixedDesc": "A randomised mix of all question types for full recall practice."
   },
 

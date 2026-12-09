@@ -115,6 +115,8 @@
   },
   "room": {
     "title": "Room details",
+    "enableNotifications": "Enable Notifications",
+    "disableNotifications": "Disable Notifications",
     "subtitle": "Members, moderators, and settings.",
     "tabs": {
       "members": "Members",
@@ -170,6 +172,27 @@
       "blockedUsers": "Blocked users",
       "activeMembers": "Members",
       "pinnedCount": "Pinned messages"
+    },
+    "notifications": {
+      "blockedTitle": "Notifications Blocked",
+      "blockedMessage": "You have previously blocked notifications for this site. To enable them, please follow the steps for your device:",
+      
+      "platformWeb": "Laptop / Desktop (Browser)",
+      "webStep1": "Click the settings icon or the lock icon 🔒 in your browser address bar.",
+      "webStep2": "Find \"Notifications\" and change it to \"Allow\".",
+      "webStep3": "Click the Bell icon in the app header again.",
+      
+      "platformAndroid": "Android (Installed App)",
+      "androidStep1": "Long-press the app icon on your home screen.",
+      "androidStep2": "Tap \"Site Settings\" or the \"App Info\" icon (ⓘ).",
+      "androidStep3": "Select \"Notifications\" and enable them.",
+      
+      "platformIos": "iPhone / iPad (Installed App)",
+      "iosStep1": "Open your phone's main \"Settings\" app.",
+      "iosStep2": "Tap on \"Notifications\".",
+      "iosStep3": "Scroll down, find your app in the list, and enable notifications.",
+      
+      "gotIt": "Got it"
     }
   },
   "block": {

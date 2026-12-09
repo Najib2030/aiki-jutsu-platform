@@ -7,6 +7,7 @@ import {
   persistentLocalCache,
   persistentMultipleTabManager,
 } from "firebase/firestore";
+import { getMessaging, isSupported } from "firebase/messaging"; // <-- Added
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -31,3 +32,12 @@ try {
   db = getFirestore(app);
 }
 export { db };
+
+// Initialize Messaging safely
+let messaging;
+isSupported().then((supported) => {
+  if (supported) {
+    messaging = getMessaging(app);
+  }
+});
+export { messaging };

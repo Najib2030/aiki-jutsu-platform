@@ -497,3 +497,213 @@
   .avatar { width: 54px; height: 54px; font-size: 1.3rem; }
   .name { font-size: 1.15rem; }
 }
+/* ── NEW: Progress by Category List ── */
+.categoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.categoryRow {
+  padding: 12px 14px;
+  background: #fdfaf5;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.categoryRow:hover {
+  border-color: var(--color-gold);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.categoryHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.categoryName {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--color-sumi);
+}
+
+.categoryCount {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--color-sumi-light);
+}
+
+/* ── NEW: Nested Category Modal ── */
+.subModalOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 14px;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.subModalCard {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 85%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  border-top: 3px solid var(--color-bengara);
+  animation: cardIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+
+.subModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: #fdfaf5;
+}
+
+.subModalTitle {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--color-bengara);
+  margin: 0;
+}
+
+.subModalClose {
+  background: transparent;
+  border: none;
+  color: var(--color-sumi-light);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.subModalClose:hover {
+  background: rgba(0,0,0,0.05);
+  color: var(--color-sumi);
+}
+
+.subModalBody {
+  padding: 12px 20px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.subItemRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+}
+
+.subItemRow:last-child {
+  border-bottom: none;
+}
+
+.subItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.subItemName {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--color-sumi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subItemBelt {
+  font-size: 0.7rem;
+  color: var(--color-sumi-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.subItemActions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.statusBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: white;
+  color: var(--color-sumi-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.statusBtn:hover:not(:disabled) {
+  border-color: var(--color-gold);
+  color: var(--color-sumi);
+}
+
+.statusBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.statusBtnActiveNotStarted {
+  background: #fdecea;
+  border-color: #e74c3c;
+  color: #e74c3c;
+}
+.statusBtnActiveNotStarted:hover {
+  background: #e74c3c;
+  color: white;
+}
+
+.statusBtnActiveLearning {
+  background: #fff8e1;
+  border-color: #f39c12;
+  color: #f39c12;
+}
+.statusBtnActiveLearning:hover {
+  background: #f39c12;
+  color: white;
+}
+
+.statusBtnActiveCompleted {
+  background: #e8f6ec;
+  border-color: #2ecc71;
+  color: #2ecc71;
+}
+.statusBtnActiveCompleted:hover {
+  background: #2ecc71;
+  color: white;
+}

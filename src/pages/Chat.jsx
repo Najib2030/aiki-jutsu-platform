@@ -70,7 +70,7 @@ async function fetchMessagesFromDateToNow(startDate) {
 
 export default function Chat() {
   const { t } = useTranslation('chat');
-  const { userData, currentUser } = useAuth(); // Removed setUserData to prevent loop
+  const { userData, currentUser } = useAuth(); 
   const outletCtx = useOutletContext();
   const openMobileMenu = outletCtx?.setMobileMenuOpen;
   const location = useLocation();
@@ -143,7 +143,7 @@ export default function Chat() {
     });
   }, [t]);
 
-  // Bootstrap (FIXED INFINITE LOOP)
+  // Bootstrap
   useEffect(() => {
     if (!currentUser || !userData) return;
 
@@ -163,10 +163,9 @@ export default function Chat() {
             lastMessagePreview: '', messageCount: 0, updatedAt: serverTimestamp(),
           });
         }
-        try {
-          await updateDoc(doc(db, 'users', currentUser.uid), { chatLastSeenAt: serverTimestamp() });
-          // REMOVED: setUserData here to stop the infinite loop
-        } catch (_) {}
+        
+        // REMOVED: The constant updateDoc for chatLastSeenAt here.
+
         if (!cancelled) setLoading(false);
       } catch (err) {
         console.error('Chat bootstrap failed:', err);
@@ -177,8 +176,32 @@ export default function Chat() {
       }
     })();
     return () => { cancelled = true; };
-    // Removed userData from dependencies
   }, [currentUser, isApproved]); 
+
+  // NEW: Update chatLastSeenAt ONLY when minimizing, closing, or navigating away
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const updateLastSeen = () => {
+      updateDoc(doc(db, 'users', currentUser.uid), { chatLastSeenAt: serverTimestamp() }).catch(console.warn);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        updateLastSeen();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('beforeunload', updateLastSeen);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('beforeunload', updateLastSeen);
+      // Update when navigating away within the SPA
+      updateLastSeen();
+    };
+  }, [currentUser]);
 
   // Room meta
   useEffect(() => {
@@ -535,8 +558,8 @@ export default function Chat() {
   const sendMessage = async ({ text, images = [], syllabusRef = null, mentions = [], tempId }) => {
     if (!currentUser || !userData) throw new Error('No user');
     const id = generateMessageId();
-    const now = Timestamp.now();
     const roleLabel = mainAdmin ? 'mainAdmin' : roomAdmin ? 'roomAdmin' : 'student';
+    
     const msgDoc = {
       userId: currentUser.uid, userName: userData.name || 'Unknown',
       userPhoto: userData.profileImageUrl || null, userRole: roleLabel,
@@ -546,10 +569,11 @@ export default function Chat() {
         textSnippet: (replyTo.text || '').slice(0, 120),
         imageUrl: replyTo.imageUrls?.[0] || null, isDeleted: !!replyTo.isDeleted,
       } : null,
-      readBy: [currentUser.uid], readByAt: { [currentUser.uid]: now },
+      readBy: [currentUser.uid], readByAt: { [currentUser.uid]: serverTimestamp() },
       reactions: {}, pinned: false,
-      createdAt: now, editedAt: null, isDeleted: false, deletedAt: null, deletedBy: null,
+      createdAt: serverTimestamp(), editedAt: null, isDeleted: false, deletedAt: null, deletedBy: null,
     };
+    
     try {
       await setDoc(doc(db, 'messages', id), msgDoc);
       if (tempId) setPendingMessages((prev) => prev.filter((p) => p._tempId !== tempId));
@@ -559,13 +583,38 @@ export default function Chat() {
       }
       throw err;
     }
+    
     try {
       await updateDoc(doc(db, 'chatRooms', 'global'), {
-        lastMessageAt: now,
+        lastMessageAt: serverTimestamp(),
         lastMessagePreview: (text || '📷').slice(0, 80),
-        messageCount: increment(1), updatedAt: now,
+        messageCount: increment(1), updatedAt: serverTimestamp(),
       });
     } catch (err) { console.warn('Room meta update failed:', err); }
+
+    // Trigger Cloudflare Push Notifications
+    try {
+      const allTokens = members
+        .filter((m) => m.id !== currentUser.uid) 
+        .flatMap((m) => m.fcmTokens || []);
+      
+      const uniqueTokens = [...new Set(allTokens)];
+
+      if (uniqueTokens.length > 0) {
+        fetch('https://firebase-push-worker.rayhanajib11.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            roomId: 'global',
+            senderName: userData.name || 'Someone',
+            messageText: text || '📷 Sent an attachment',
+            targetTokens: uniqueTokens,
+          }),
+        }).catch((err) => console.warn('Push notification trigger failed:', err));
+      }
+    } catch (err) {
+      console.warn('Error preparing push notifications:', err);
+    }
 
     const recipients = new Set();
     if (replyTo && replyTo.userId !== currentUser.uid) recipients.add(replyTo.userId);

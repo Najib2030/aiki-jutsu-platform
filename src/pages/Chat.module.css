@@ -264,7 +264,7 @@
   justify-content: center;
   color: var(--color-gold);
   opacity: 0.85;
-  transform: rotate(45deg); /* Makes the standard vertical pin look better */
+  transform: rotate(45deg);
 }
 
 .authorName {
@@ -763,6 +763,11 @@
   transition: all 0.15s; flex-shrink: 0;
 }
 .modalClose:hover { background: #f4f1ea; color: var(--color-sumi); }
+.modalHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .modalBody { padding: 20px; overflow-y: auto; flex: 1; min-height: 0; }
 .modalFooter {
   padding: 14px 20px; border-top: 1px solid var(--color-border);

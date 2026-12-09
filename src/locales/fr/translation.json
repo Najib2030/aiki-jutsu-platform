@@ -236,6 +236,8 @@
     "allTime": "Depuis toujours",
     "best": "Meilleur",
     "average": "Moyenne",
+    "progressByCategory": "Progression par catégorie",
+    "updateError": "Échec de la mise à jour de la progression. Veuillez vérifier vos autorisations.",
     "acrossAttempts": "Toutes tentatives"
   },
 
@@ -920,7 +922,17 @@
     "typeEnToJaDesc": "Lisez le nom anglais, choisissez la bonne technique japonaise.",
     "typeImageToJa": "Image → Japonais",
     "typeImageToJaDesc": "Regardez les images de techniques et identifiez leur nom japonais.",
+    "step1Hint": "Sélectionnez un ou plusieurs types",
+    "typeJaToAr": "Japonais → Arabe",
+    "typeJaToArDesc": "Lisez le nom japonais, choisissez la bonne traduction en arabe.",
+    "typeArToJa": "Arabe → Japonais",
+    "typeArToJaDesc": "Lisez le nom arabe, choisissez la bonne technique japonaise.",
+    "typeJaToFr": "Japonais → Français",
+    "typeJaToFrDesc": "Lisez le nom japonais, choisissez la bonne traduction en français.",
+    "typeFrToJa": "Français → Japonais",
+    "typeFrToJaDesc": "Lisez le nom français, choisissez la bonne technique japonaise.",
     "typeMixed": "Mode mixte",
+    "outOf": "sur",
     "typeMixedDesc": "Un mélange aléatoire de tous les types de questions pour un entraînement complet."
   },
 

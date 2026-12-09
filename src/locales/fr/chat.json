@@ -115,6 +115,8 @@
   },
   "room": {
     "title": "Détails de la salle",
+    "enableNotifications": "Activer les notifications",
+    "disableNotifications": "Désactiver les notifications",
     "subtitle": "Membres, modérateurs et paramètres.",
     "tabs": { "members": "Membres", "admins": "Admins de salle", "blocked": "Bloqués", "reports": "Signalements", "settings": "Paramètres", "health": "Santé" },
     "members": {
@@ -163,6 +165,27 @@
       "blockedUsers": "Utilisateurs bloqués",
       "activeMembers": "Membres",
       "pinnedCount": "Messages épinglés"
+    },
+    "notifications": {
+      "blockedTitle": "Notifications bloquées",
+      "blockedMessage": "Vous avez précédemment bloqué les notifications pour ce site. Pour les activer, veuillez suivre les étapes pour votre appareil :",
+      
+      "platformWeb": "Ordinateur portable / Bureau (Navigateur)",
+      "webStep1": "Cliquez sur l'icône de paramètres ou l'icône de cadenas 🔒 dans la barre d'adresse de votre navigateur.",
+      "webStep2": "Trouvez \"Notifications\" et changez l'option sur \"Autoriser\".",
+      "webStep3": "Cliquez à nouveau sur l'icône de cloche dans l'en-tête de l'application.",
+      
+      "platformAndroid": "Android (Application installée)",
+      "androidStep1": "Appuyez longuement sur l'icône de l'application sur votre écran d'accueil.",
+      "androidStep2": "Appuyez sur \"Paramètres du site\" ou sur l'icône \"Infos sur l'application\" (ⓘ).",
+      "androidStep3": "Sélectionnez \"Notifications\" et activez-les.",
+      
+      "platformIos": "iPhone / iPad (Application installée)",
+      "iosStep1": "Ouvrez l'application \"Réglages\" de votre téléphone.",
+      "iosStep2": "Appuyez sur \"Notifications\".",
+      "iosStep3": "Faites défiler vers le bas, trouvez votre application dans la liste et activez les notifications.",
+      
+      "gotIt": "Compris"
     }
   },
   "block": {

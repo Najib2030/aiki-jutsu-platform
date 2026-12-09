@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { auth, db } from '../firebase/config';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { requestNotificationPermission } from '../utils/fcm';
 
 const AuthContext = createContext();
 
@@ -35,7 +36,6 @@ export function AuthProvider({ children }) {
         if (userDocSnap.exists()) {
           const data = userDocSnap.data();
 
-          // Block disabled accounts (soft-deleted by admin)
           if (data.isDisabled) {
             await signOut(auth);
             setCurrentUser(null);
@@ -44,12 +44,7 @@ export function AuthProvider({ children }) {
             return;
           }
 
-          // Email verification gate:
-          //   - Firebase Auth says verified → OK
-          //   - Admin created the account and vouched for the email → OK
-          //   - Admins bypass this gate (manually created, often unverified)
-          const isVerified =
-            user.emailVerified || data.adminVerified === true;
+          const isVerified = user.emailVerified || data.adminVerified === true;
           if (!isVerified && data.role !== 'admin') {
             await signOut(auth);
             setCurrentUser(null);
@@ -58,9 +53,6 @@ export function AuthProvider({ children }) {
             return;
           }
 
-          // Sync emailVerified into Firestore so admins can filter.
-          // Admin-verified users keep `emailVerified: false` (truthful)
-          // — the override lives in `adminVerified`.
           if (data.emailVerified !== user.emailVerified) {
             try {
               await updateDoc(userDocRef, { emailVerified: user.emailVerified });
@@ -72,6 +64,12 @@ export function AuthProvider({ children }) {
 
           setCurrentUser(user);
           setUserData(data);
+
+          // Auto-request will safely abort if localStorage has 'notifications_disabled'
+          requestNotificationPermission(user.uid).catch((err) => 
+            console.error("Error setting up notifications:", err)
+          );
+
         } else {
           await signOut(auth);
           setCurrentUser(null);
