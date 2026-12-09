@@ -600,11 +600,24 @@ export default function Dashboard() {
     if (userData?.role !== 'admin' || loading) return null;
     const { allUsers, items, categories, allProgress, allQuizAttempts } = data;
 
-    const activeUsers = allUsers.filter(s => !s.isDisabled);
+    // --- FIXED: Match the logic from AdminStudents.jsx exactly ---
+    const activeStudents = allUsers.filter(s => !s.isDeleted);
 
-    const approved = activeUsers.filter(s => s.emailVerified !== false && s.isApproved);
-    const pending = activeUsers.filter(s => s.emailVerified !== false && !s.isApproved);
-    const unverified = activeUsers.filter(s => s.emailVerified === false);
+    const isVerifiedStudent = (s) => s.emailVerified !== false || s.adminVerified === true;
+    const isRejectedStudent = (s) => s.rejectedByAdmin === true && s.rejectedDismissed !== true;
+
+    const approved = activeStudents.filter(s => isVerifiedStudent(s) && s.isApproved === true);
+    
+    // Pending is verified, not approved, not disabled, and not rejected
+    const pending = activeStudents.filter(s => 
+      isVerifiedStudent(s) && 
+      s.isApproved !== true && 
+      !s.isDisabled && 
+      !isRejectedStudent(s)
+    );
+    
+    const unverified = activeStudents.filter(s => !isVerifiedStudent(s));
+    // -----------------------------------------------------------
 
     const beltCounts = {};
     BELT_OPTIONS.forEach(b => { beltCounts[b.value] = 0; });
@@ -1006,17 +1019,17 @@ export default function Dashboard() {
                           {getBeltLabel(student.belt)} · {formatTimeAgo(date, t)}
                         </div>
                       </div>
-                      {student.emailVerified === false && (
+                      {student.emailVerified === false && student.adminVerified !== true && (
                         <span className={styles.badgeWarning}>
                           {t('dashboard.badgeUnverified')}
                         </span>
                       )}
-                      {student.emailVerified !== false && !student.isApproved && (
+                      {(student.emailVerified !== false || student.adminVerified === true) && !student.isApproved && (
                         <span className={styles.badgePending}>
                           {t('dashboard.badgePending')}
                         </span>
                       )}
-                      {student.emailVerified !== false && student.isApproved && (
+                      {(student.emailVerified !== false || student.adminVerified === true) && student.isApproved && (
                         <span className={styles.badgeActive}>
                           {t('dashboard.badgeActive')}
                         </span>
