@@ -146,11 +146,7 @@ export default function Chat() {
   // Bootstrap
   useEffect(() => {
     if (!currentUser || !userData) return;
-
-    if (!isApproved) {
-      setLoading(false);
-      return;
-    }
+    if (!isApproved) { setLoading(false); return; }
 
     let cancelled = false;
     (async () => {
@@ -163,9 +159,6 @@ export default function Chat() {
             lastMessagePreview: '', messageCount: 0, updatedAt: serverTimestamp(),
           });
         }
-        
-        // REMOVED: The constant updateDoc for chatLastSeenAt here.
-
         if (!cancelled) setLoading(false);
       } catch (err) {
         console.error('Chat bootstrap failed:', err);
@@ -178,27 +171,20 @@ export default function Chat() {
     return () => { cancelled = true; };
   }, [currentUser, isApproved]); 
 
-  // NEW: Update chatLastSeenAt ONLY when minimizing, closing, or navigating away
+  // Update chatLastSeenAt on leave/close
   useEffect(() => {
     if (!currentUser) return;
-
     const updateLastSeen = () => {
       updateDoc(doc(db, 'users', currentUser.uid), { chatLastSeenAt: serverTimestamp() }).catch(console.warn);
     };
-
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        updateLastSeen();
-      }
+      if (document.visibilityState === 'hidden') updateLastSeen();
     };
-
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('beforeunload', updateLastSeen);
-
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('beforeunload', updateLastSeen);
-      // Update when navigating away within the SPA
       updateLastSeen();
     };
   }, [currentUser]);
@@ -261,9 +247,7 @@ export default function Chat() {
     if (el) {
       const { scrollTop: oldTop, scrollHeight: oldHeight } = scrollAnchorRef.current;
       const diff = el.scrollHeight - oldHeight;
-      if (diff > 0) {
-        el.scrollTop = oldTop + diff;
-      }
+      if (diff > 0) el.scrollTop = oldTop + diff;
     }
     scrollAnchorRef.current = null;
   }, [messages]);
@@ -510,28 +494,44 @@ export default function Chat() {
     }
   };
 
-  // Read receipts
-  const queueRead = (msgId) => {
+  // Read receipts — ONLY trigger a write if the user hasn't read it yet
+  const queueRead = useCallback((msgId) => {
     if (!currentUser) return;
+    
+    // Check if the message exists in our local state and if the user's UID is ALREADY in the readBy array.
+    const msg = messagesRef.current.find(m => m.id === msgId);
+    if (!msg || msg.readBy?.includes(currentUser.uid)) {
+      return; // Already read or not found, skip to save database writes!
+    }
+
     pendingReadsRef.current.add(msgId);
     if (flushTimerRef.current) return;
+    
     flushTimerRef.current = setTimeout(async () => {
       const ids = [...pendingReadsRef.current];
       pendingReadsRef.current.clear();
       flushTimerRef.current = null;
+      
       if (ids.length === 0) return;
+      
       try {
         const batch = writeBatch(db);
         ids.forEach((id) => {
-          batch.update(doc(db, 'messages', id), {
-            readBy: arrayUnion(currentUser.uid),
-            [`readByAt.${currentUser.uid}`]: serverTimestamp(),
-          });
+          // Double-check right before batching (in case it was marked read in the last few seconds)
+          const currentMsg = messagesRef.current.find(m => m.id === id);
+          if (currentMsg && !currentMsg.readBy?.includes(currentUser.uid)) {
+            batch.update(doc(db, 'messages', id), {
+              readBy: arrayUnion(currentUser.uid),
+              [`readByAt.${currentUser.uid}`]: serverTimestamp(),
+            });
+          }
         });
         await batch.commit();
-      } catch (err) { console.warn('Mark reads failed:', err); }
+      } catch (err) { 
+        console.warn('Mark reads failed:', err); 
+      }
     }, 1500);
-  };
+  }, [currentUser]);
 
   const handleSendOptimistic = (payload) => {
     if (!currentUser || !userData) return;
@@ -548,7 +548,7 @@ export default function Chat() {
         textSnippet: (replyTo.text || '').slice(0, 120),
         imageUrl: replyTo.imageUrls?.[0] || null, isDeleted: !!replyTo.isDeleted,
       } : null,
-      readBy: [], readByAt: {}, reactions: {}, pinned: false,
+      readBy: [currentUser.uid], readByAt: {}, reactions: {}, pinned: false,
       createdAt: new Date(), editedAt: null, isDeleted: false,
     };
     setPendingMessages((prev) => [...prev, optimistic]);
