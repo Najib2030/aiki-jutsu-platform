@@ -9,7 +9,9 @@
     "ok": "OK",
     "profileAlt": "Profile",
     "copy": "Copy",
-    "delete": "Delete"
+    "delete": "Delete",
+    "online": "Online",
+    "offline": "Offline"
   },
 
   "emptyState": "No messages yet — be the first to say hello!",

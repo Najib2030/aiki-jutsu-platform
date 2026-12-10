@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { auth, db } from '../firebase/config';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { requestNotificationPermission } from '../utils/fcm';
 
 const AuthContext = createContext();
@@ -65,7 +65,6 @@ export function AuthProvider({ children }) {
           setCurrentUser(user);
           setUserData(data);
 
-          // Auto-request will safely abort if localStorage has 'notifications_disabled'
           requestNotificationPermission(user.uid).catch((err) => 
             console.error("Error setting up notifications:", err)
           );
@@ -86,6 +85,32 @@ export function AuthProvider({ children }) {
 
     return unsubscribe;
   }, []);
+
+  // ── QUOTA-SAFE ONLINE PRESENCE TRACKING ──
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const updatePresence = () => {
+      updateDoc(doc(db, 'users', currentUser.uid), {
+        lastActiveAt: serverTimestamp()
+      }).catch(console.warn);
+    };
+
+    updatePresence(); // Update once on login/mount
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') updatePresence();
+    };
+    const handleFocus = () => updatePresence();
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [currentUser]);
 
   const beginRegistration = () => { registrationInProgressRef.current = true; };
   const endRegistration = () => { registrationInProgressRef.current = false; };

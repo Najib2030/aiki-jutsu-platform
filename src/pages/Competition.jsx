@@ -10,6 +10,7 @@ import { BELT_OPTIONS, BELT_COLORS, getBeltLabel } from '../utils/experience';
 import { getStudentXP, getTier } from '../utils/badges';
 import Loading from '../components/Loading';
 import LeaderboardStudentModal from '../components/LeaderboardStudentModal';
+import OnlineDot from '../components/OnlineDot'; // <-- Added
 import styles from './Competition.module.css';
 
 function beltTextColor(belt) {
@@ -41,13 +42,18 @@ function PodiumCard({ entry, rank, currentUid, t, onClick }) {
           {rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉'}
         </div>
 
-        <div
-          className={styles.podiumAvatar}
-          style={{ backgroundColor: beltColor, color: beltTextColor(entry.belt) }}
-        >
-          {entry.profileImageUrl
-            ? <img src={entry.profileImageUrl} alt="" />
-            : <span>{initials(entry.name)}</span>}
+        <div style={{ position: 'relative', display: 'inline-block' }}>
+          <div
+            className={styles.podiumAvatar}
+            style={{ backgroundColor: beltColor, color: beltTextColor(entry.belt) }}
+          >
+            {entry.profileImageUrl
+              ? <img src={entry.profileImageUrl} alt="" />
+              : <span>{initials(entry.name)}</span>}
+          </div>
+          <div style={{ position: 'absolute', bottom: 0, right: 0 }}>
+            <OnlineDot lastActiveAt={entry.lastActiveAt} size={17.5} />
+          </div>
         </div>
 
         <div className={styles.podiumName}>
@@ -126,10 +132,10 @@ export default function Competition() {
               claimedCount: claimed.length,
               claimedBadges: claimed,
               xp: getStudentXP(claimed),
-              // NEW: Include personal info for the modal
               age: s.age || null,
               joinedDate: s.joinedDate || null,
               createdAt: s.createdAt || null,
+              lastActiveAt: s.lastActiveAt || null,
             };
           })
           .sort((a, b) => {
@@ -287,14 +293,21 @@ export default function Competition() {
           <div className={styles.yourPositionLabel}>{t('competition.yourPosition')}</div>
           <div className={styles.yourPositionRow}>
             <div className={styles.rankPill}>#{myRankedEntry.filteredRank}</div>
-            <div
-              className={styles.avatar}
-              style={{ backgroundColor: BELT_COLORS[myRankedEntry.belt] || '#ccc' }}
-            >
-              {myRankedEntry.profileImageUrl
-                ? <img src={myRankedEntry.profileImageUrl} alt="" />
-                : <span>{initials(myRankedEntry.name)}</span>}
+            
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              <div
+                className={styles.avatar}
+                style={{ backgroundColor: BELT_COLORS[myRankedEntry.belt] || '#ccc' }}
+              >
+                {myRankedEntry.profileImageUrl
+                  ? <img src={myRankedEntry.profileImageUrl} alt="" />
+                  : <span>{initials(myRankedEntry.name)}</span>}
+              </div>
+              <div style={{ position: 'absolute', bottom: 0, right: 0 }}>
+                <OnlineDot lastActiveAt={myRankedEntry.lastActiveAt} size={11.5} />
+              </div>
             </div>
+
             <div className={styles.yourPositionInfo}>
               <div className={styles.rowName}>
                 {myRankedEntry.name}
@@ -388,13 +401,18 @@ export default function Competition() {
                       : <span>#{entry.filteredRank}</span>}
                   </div>
 
-                  <div
-                    className={styles.avatar}
-                    style={{ backgroundColor: beltColor, color: beltTextColor(entry.belt) }}
-                  >
-                    {entry.profileImageUrl
-                      ? <img src={entry.profileImageUrl} alt="" />
-                      : <span>{initials(entry.name)}</span>}
+                  <div style={{ position: 'relative', display: 'inline-block' }}>
+                    <div
+                      className={styles.avatar}
+                      style={{ backgroundColor: beltColor, color: beltTextColor(entry.belt) }}
+                    >
+                      {entry.profileImageUrl
+                        ? <img src={entry.profileImageUrl} alt="" />
+                        : <span>{initials(entry.name)}</span>}
+                    </div>
+                    <div style={{ position: 'absolute', bottom: 0, right: 0 }}>
+                      <OnlineDot lastActiveAt={entry.lastActiveAt} size={11.5} />
+                    </div>
                   </div>
 
                   <div className={styles.info}>
