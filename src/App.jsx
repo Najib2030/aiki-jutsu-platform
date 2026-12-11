@@ -1,5 +1,5 @@
 // src/App.jsx
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react'; // <-- Added useEffect
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { getEffectivePermissions } from './utils/adminPermissions';
@@ -55,9 +55,33 @@ function PermissionRoute({ permission, children }) {
 export default function App() {
   const { currentUser } = useAuth();
 
+  // ── Fix for stale chunks after a new deployment ──
+  useEffect(() => {
+    const handlePreloadError = (event) => {
+      console.warn('Dynamic import failed, likely due to a new deployment. Reloading...', event);
+      
+      // Prevent the error from crashing the app
+      event.preventDefault();
+
+      // Use sessionStorage to avoid an infinite reload loop if the server is actually down
+      const hasReloaded = sessionStorage.getItem('hasReloadedForChunkError');
+      if (!hasReloaded) {
+        sessionStorage.setItem('hasReloadedForChunkError', 'true');
+        window.location.reload();
+      }
+    };
+
+    window.addEventListener('vite:preloadError', handlePreloadError);
+
+    return () => {
+      window.removeEventListener('vite:preloadError', handlePreloadError);
+      // Clean up the flag when the component mounts successfully
+      sessionStorage.removeItem('hasReloadedForChunkError');
+    };
+  }, []);
+
   return (
     <Router>
-      {/* ★ The Suspense fallback shows our new Samurai Loading animation while a page loads */}
       <Suspense fallback={<Loading variant="full" size="lg" />}>
         <Routes>
           {/* ── Public Website ── */}
