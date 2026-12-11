@@ -1481,11 +1481,6 @@ export default function Dashboard() {
                           <span className={styles.techniqueEn}> · {item.names.en}</span>
                         )}
                       </div>
-                      <div className={styles.techniqueMeta}>
-                        {t('dashboard.notStartedBelt', {
-                          belt: getBeltLabel(item.minimumGrade || 'yellow'),
-                        })}
-                      </div>
                     </div>
                     <Link to={`/syllabus/${item.categoryId}/${item.id}`} className={styles.focusLink}>
                       {t('dashboard.start')}

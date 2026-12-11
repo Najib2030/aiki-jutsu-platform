@@ -380,6 +380,7 @@ export default function MessageComposer({
             previewConfig={{ showPreview: false }}
             height={380}
             width="100%"
+            autoFocusSearch={false}
             searchPlaceHolder={t('composer.emojiPicker')}
           />
         </div>
